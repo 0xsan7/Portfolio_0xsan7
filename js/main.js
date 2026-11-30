@@ -3,6 +3,53 @@
 
   document.documentElement.dataset.theme = 'dark';
 
+  function playIntroLogo() {
+    const src = document.body.dataset.introLogo;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!src || document.hidden || motion.matches || navigator.connection?.saveData ||
+        (location.hash && location.hash !== '#home')) return;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'startup-logo';
+    overlay.setAttribute('aria-hidden', 'true');
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.disablePictureInPicture = true;
+    video.playbackRate = 3;
+    overlay.append(video);
+    document.body.append(overlay);
+
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    // Skip a slow start so the intro never appears over a page already in use.
+    let timeout = setTimeout(dismiss, 800);
+    function dismiss() {
+      if (events.signal.aborted) return;
+      events.abort();
+      clearTimeout(timeout);
+      overlay.remove();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    video.addEventListener('playing', () => {
+      clearTimeout(timeout);
+      overlay.classList.add('is-playing');
+      timeout = setTimeout(dismiss, 1250);
+    }, { ...options, once: true });
+    overlay.addEventListener('animationend', dismiss, options);
+    for (const event of ['pointerdown', 'keydown', 'wheel', 'pagehide']) {
+      window.addEventListener(event, dismiss, { ...options, passive: true });
+    }
+    document.addEventListener('visibilitychange', dismiss, options);
+    motion.addEventListener('change', dismiss, options);
+    video.addEventListener('error', dismiss, options);
+    video.src = src;
+    video.play().catch(dismiss);
+  }
+  playIntroLogo();
+
   // A small local-time clock. It sleeps while the tab is hidden.
   const clocks = [...document.querySelectorAll('[data-clock]')];
   if (clocks.length) {
@@ -226,13 +273,12 @@
   });
 
   // Paint a small poster first. Start the same animation after critical loading.
-  document.querySelectorAll('[data-banner-video], [data-logo-video]').forEach(video => {
+  document.querySelectorAll('[data-banner-video]').forEach(video => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const connection = navigator.connection;
     let visible = true, scheduled = false;
     const sync = () => {
       if (!visible || document.hidden || motion.matches || connection?.saveData) { video.pause(); return; }
-      if (video.hasAttribute('data-logo-video') && video.ended) return;
       if (!video.src) video.src = video.dataset.webm && video.canPlayType('video/webm; codecs="vp9"') ? video.dataset.webm : video.dataset.mp4;
       video.muted = true;
       video.play().catch(() => {});
@@ -245,7 +291,7 @@
     };
     video.addEventListener('playing', () => { video.dataset.playing = 'true'; });
     video.addEventListener('error', () => {
-      if (video.hasAttribute('data-logo-video')) delete video.dataset.playing;
+      delete video.dataset.playing;
       if (video.src && !video.src.endsWith('.mp4')) { video.src=video.dataset.mp4; sync(); }
     });
     if ('IntersectionObserver' in window) {
