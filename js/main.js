@@ -16,7 +16,7 @@
     video.muted = true;
     video.playsInline = true;
     video.disablePictureInPicture = true;
-    video.playbackRate = 1.6;
+    video.playbackRate = 1.3;
     overlay.append(video);
     document.body.append(overlay);
 
@@ -36,7 +36,7 @@
     video.addEventListener('playing', () => {
       clearTimeout(timeout);
       overlay.classList.add('is-playing');
-      timeout = setTimeout(dismiss, 2550);
+      timeout = setTimeout(dismiss, 3050);
     }, { ...options, once: true });
     overlay.addEventListener('animationend', dismiss, options);
     for (const event of ['pointerdown', 'keydown', 'wheel', 'pagehide']) {

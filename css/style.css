@@ -399,7 +399,7 @@ kbd { font: 9px var(--mono); color: var(--quiet); }
   display: grid; place-items: center; background: #000; opacity: 0;
 }
 .startup-logo video { width: min(76vw, 60vh, 360px); height: auto; }
-.startup-logo.is-playing { animation: startup-logo 2.5s ease-in-out both; }
+.startup-logo.is-playing { animation: startup-logo 3s ease-in-out both; }
 @keyframes startup-logo {
   0% { opacity: 0; }
   12%, 72% { opacity: 1; }
