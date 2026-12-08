@@ -10,6 +10,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { House, Cpu, UserRound, SquareTerminal, FlaskConical, UsersRound, ChartNoAxesColumnIncreasing, Mail } from 'lucide-react'
 import { dockItems } from '../js/dock-items.ts'
+import { directContact, tracks, playlistUrl } from '../js/community-config.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const stylesheet = resolve(root, 'styles/skyline.css')
@@ -56,6 +57,20 @@ const result = await build({
 })
 
 const { document } = parseHTML(await readFile(resolve(root, 'index.html'), 'utf8'))
+const firstTrack = tracks[0]
+const musicTitle = document.getElementById('music-title')
+if (musicTitle && firstTrack) {
+  musicTitle.textContent = firstTrack.title
+  musicTitle.setAttribute('href', 'https://open.spotify.com/track/' + firstTrack.id)
+  document.getElementById('music-artist').textContent = firstTrack.artist
+  document.querySelectorAll('[data-music-play]').forEach(button => button.setAttribute('aria-label', 'Play ' + firstTrack.title))
+  document.getElementById('music-playlist')?.setAttribute('href', playlistUrl)
+}
+const contactSubmit = document.querySelector('#contact-form button[type="submit"]')
+if (contactSubmit) {
+  contactSubmit.firstChild.textContent = directContact ? 'Send message ' : 'Prepare email '
+  document.getElementById('contact-status').textContent = directContact ? '' : 'Send your message using your email app.'
+}
 const entry = Object.entries(result.metafile.outputs).find(([,info]) => info.entryPoint === 'js/portfolio-ui.tsx')?.[0]
 if (!entry) throw new Error('Missing enhancement entry')
 const script = [...document.querySelectorAll('script[src]')].find(node => node.getAttribute('src').startsWith('js/portfolio-ui.generated'))
@@ -69,7 +84,7 @@ document.getElementById('main-nav').innerHTML = '<div class="macos-dock">' + doc
 
 // Render the native controls once at build time, preserving IDs and real links.
 for (const control of document.querySelectorAll('button, a.button, .project-links a, a.contact-arrow, a.command-item')) {
-  if (control.classList.contains('flow-button')) continue
+  if (control.classList.contains('flow-button') || control.closest('.community')) continue
   const icon = control.matches('.contact-arrow')
   const compact = control.matches('.utility-button, .project-links a')
   control.classList.add('flow-button', icon ? 'flow-button--icon' : compact ? 'flow-button--compact' : 'flow-button--default')
@@ -92,7 +107,7 @@ for (const control of document.querySelectorAll('button, a.button, .project-link
     }
   }
 }
-const cssSources = ['styles/fonts.css','css/style.css','styles/flow-button.css','styles/mac-os-dock.css','styles/glass-folder-cards.css']
+const cssSources = ['styles/fonts.css','css/style.css','styles/flow-button.css','styles/mac-os-dock.css','styles/glass-folder-cards.css','styles/community.css']
 const primaryCSS = (await transform((await Promise.all(cssSources.map(file => readFile(resolve(root,file),'utf8')))).join('\n'), { loader:'css', minify:true })).code
 let style = document.getElementById('portfolio-critical')
 if (!style) { style=document.createElement('style');style.id='portfolio-critical';document.head.append(style) }

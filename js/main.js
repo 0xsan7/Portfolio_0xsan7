@@ -245,6 +245,7 @@
   };
   const flowResize = 'ResizeObserver' in window ? new ResizeObserver(entries => entries.forEach(entry => { const box = entry.borderBoxSize?.[0]; sizeFlowFill(entry.target, box?.inlineSize ?? entry.contentRect.width, box?.blockSize ?? entry.contentRect.height); })) : null;
   flowControls.forEach(control => {
+    if (control.closest('.community')) return;
     if (control.classList.contains('flow-button')) { flowResize?.observe(control); return; }
     const iconOnly = control.matches('.contact-arrow');
     const compact = control.matches('.utility-button, .project-links a');

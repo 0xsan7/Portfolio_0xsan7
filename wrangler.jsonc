@@ -1,0 +1,24 @@
+{
+	"name": "0xsan7-portfolio",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "portfolio-community",
+			// Replace with the ID returned by `wrangler d1 create portfolio-community`.
+			"database_id": "bcacb0f5-6d90-423b-a358-4dfe95cf161c"
+		}
+	],
+	"vars": {
+		"SITE_ORIGIN": "https://0xsan7.in",
+		"CONTACT_TO": "santiagojerald734@gmail.com"
+	}
+}

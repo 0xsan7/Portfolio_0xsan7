@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS visitors (
+  ordinal INTEGER PRIMARY KEY,
+  visitor_id TEXT NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS visitor_days (
+  day TEXT NOT NULL,
+  visitor_id TEXT NOT NULL,
+  views INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (day, visitor_id)
+);
+CREATE TABLE IF NOT EXISTS notes (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 60),
+  message TEXT NOT NULL CHECK(length(message) BETWEEN 2 AND 500),
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key TEXT PRIMARY KEY,
+  count INTEGER NOT NULL DEFAULT 1,
+  expires_at INTEGER NOT NULL
+);

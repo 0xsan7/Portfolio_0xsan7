@@ -3,3 +3,6 @@ node_modules/
 dist/
 .openai/local/
 preview.png
+.wrangler/
+.dev.vars
+.impeccable/review/

@@ -2,6 +2,14 @@
 
 A static portfolio with a permanent pitch-black theme, an autumn animation, a native Mac-style dock, project folders, a contribution skyline and the `0xsan7` halftone footer. Project, research, leadership and contact content lives in `index.html`.
 
+## Music and community additions
+
+The new music player, guestbook, contact composer, seven-day traffic insights and closing quote/visitor panel extend the existing design. Existing portfolio sections, copy, project-folder interactions, contact links, footer, DNS and Pages workflow are preserved. `styles/community.css` inherits the live black/amber palette and local DM Sans font; `js/community.js` adds native controls without another UI dependency. The existing command menu links to Music, Guestbook and Insights.
+
+Music uses Santiago’s seven selected songs and links to the supplied Spotify playlist. Track metadata lives in `js/community-config.js`. Spotify's licensed embed loads only after a play request; its playback events drive the record animation, and nothing autoplays on page load. The closing panel uses Santiago’s chosen fixed quote: “You Can't Climb To The Top Surrounded By People Who Are Happy At The Bottom.” No author is attributed.
+
+The Cloudflare Worker at `https://0xsan7-portfolio.santiagojerald734.workers.dev` is bound to the persistent `portfolio-community` D1 database. `apiBase` in `js/community-config.js` connects the existing GitHub Pages frontend to it; local Wrangler previews continue using the local database. The production database starts with no sample notes or invented historical traffic. The contact composer currently prepares an email-app draft (`directContact: false`); direct sending can be enabled after configuring a verified sender. See [the service instructions](worker/README.md). The existing domain, `CNAME` and GitHub Pages deployment workflow are retained.
+
 ## Develop
 
 Use Node.js 24 and Python 3:

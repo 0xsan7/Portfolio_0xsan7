@@ -1,0 +1,5 @@
+# For local Wrangler development. Copy to .dev.vars (gitignored).
+RATE_LIMIT_SALT=local-preview-only-replace-before-deploy
+# Optional: direct delivery through a Resend account and verified sender.
+# RESEND_API_KEY=
+# CONTACT_FROM=Portfolio <hello@your-verified-domain.example>
